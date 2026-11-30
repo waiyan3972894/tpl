@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>တန်ပိုလာ (၁ - ၃၀) Real Multiplayer - test-f7025</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --card-2: #192444;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Pyidaungsu", sans-serif;
+      background: radial-gradient(circle at top, #172242, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 12px 92px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      min-width: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .wallet-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .pill.money { color: #4ade80; }
+    .pill.pool { color: #fbbf24; }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1428;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #061326; }
+    .btn-success { background: var(--accent-2); color: #052010; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .timer-badge {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--warn);
+    }
+
+    .drawn-compact-box {
+      background: #0d1428;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      max-height: 54px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .latest-num-tag {
+      flex-shrink: 0;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .drawn-sequence-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      word-break: break-word;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .num-btn {
+      padding: 13px 6px;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .num-btn.marked {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--accent-2);
+      color: #86efac;
+    }
+
+    .claim-btn {
+      width: 100%;
+      padding: 11px;
+      font-size: 0.98rem;
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+      color: #181002;
+    }
+
+    .player-list {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+    }
+
+    .player-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #0d1428;
+      border: 1px solid var(--border);
+    }
+
+    .player-item span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+      font-weight: 600;
+      display: none;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 16, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .buy-ticket-btn {
+      width: 100%;
+      max-width: 520px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      background: var(--accent-2);
+      color: #052010;
+    }
+
+    .msg-log {
+      font-size: 0.84rem;
+      color: var(--muted);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header & Wallet -->
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <div class="title">တန်ပိုလာ (၁ - ၃၀) Real Multiplayer</div>
+          <div class="sub">ဂဏန်း ၉ လုံး Full House • Project: <strong>test-f7025</strong></div>
+        </div>
+        <div class="wallet-box">
+          <div class="pill money">ပိုက်ဆံ: <span id="balanceText">0</span></div>
+          <div class="pill pool">အနိုင်ဆုကြေး: <span id="winPrizeText">5,000</span></div>
+          <button id="logoutBtn" class="btn-outline" style="display:none;">ထွက်မည်</button>
+        </div>
+      </div>
+
+      <!-- Auth Form -->
+      <div id="authSection" class="auth-grid">
+        <input id="emailInput" type="email" placeholder="Email လိပ်စာ" />
+        <input id="passwordInput" type="password" placeholder="Password (အနည်းဆုံး ၆ လုံး)" />
+        <button id="loginBtn" class="btn-primary">အကောင့်ဝင်မည်</button>
+        <button id="signupBtn" class="btn-outline">အကောင့်အသစ်ဖွင့်မည်</button>
+      </div>
+
+      <div id="userBar" style="display:none; margin-top:8px;" class="sub">
+        ဝင်ရောက်ထားသူ: <strong id="userEmailText">-</strong>
+      </div>
+      <div id="statusMsg" class="msg-log" style="margin-top:6px;"></div>
+    </div>
+
+    <!-- Winner Banner -->
+    <div id="winnerBanner" class="banner"></div>
+
+    <!-- Live Round & Compact Drawn Numbers -->
+    <div class="card">
+      <div class="status-strip">
+        <div>
+          <strong>ပွဲအခြေအနေ:</strong> <span id="phaseText">စောင့်ဆိုင်းနေသည်</span>
+        </div>
+        <div class="timer-badge" id="timerText">ကျန်ချိန်: 60s</div>
+      </div>
+      <div class="drawn-compact-box">
+        <span id="latestNumBadge" class="latest-num-tag">ထွက်ပြီး: 0/30</span>
+        <div id="drawnSingleLine" class="drawn-sequence-line">
+          (ဂဏန်းစထွက်သည်ကို စောင့်ပါ...)
+        </div>
+      </div>
+    </div>
+
+    <!-- My Ticket & Active Players -->
+    <div class="grid-2">
+      <div class="card">
+        <h3>ကျွန်ုပ်၏ လက်မှတ် (၉ လုံး)</h3>
+        <div class="sub" id="ticketHint">လက်မှတ်ဝယ်ရန် Login ဝင်ပြီး အောက်ခလုတ်ကို နှိပ်ပါ။</div>
+        <div id="ticketGrid" class="ticket-grid"></div>
+        <button id="claimBtn" class="claim-btn" disabled>🏆 ၉ လုံးပြည့်ပြီ (အနိုင်ယူမည်)</button>
+      </div>
+
+      <div class="card">
+        <h3>ယခုပွဲ ပါဝင်သူများ</h3>
+        <ul id="playersList" class="player-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ခလုတ်တစ်ခုတည်း -->
+  <div class="bottom-bar">
+    <button id="buyTicketBtn" class="buy-ticket-btn" disabled>🎟 လက်မှတ်ယူမည် (<span id="ticketPriceLabel">1,000</span>)</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+      query,
+      where,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const TICKET_PRICE = 1000;
+    const WIN_PRIZE = 5000;
+    const INITIAL_BONUS = 10000;
+    const WAIT_SECONDS = 60;
+    const DRAW_INTERVAL_MS = 3000;
+    const NEXT_ROUND_DELAY_MS = 5000;
+    const ACTIVE_ROUND_ID = "active_round";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC05_xNSHX9KhoZ6z3XCnpmbkHniv7Gt54",
+      authDomain: "test-f7025.firebaseapp.com",
+      projectId: "test-f7025",
+      storageBucket: "test-f7025.firebasestorage.app",
+      messagingSenderId: "355868414121",
+      appId: "1:355868414121:web:c5d182aca3ae89ba5259b8",
+      measurementId: "G-CZQWJVQKH2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const balanceText = document.getElementById("balanceText");
+    const winPrizeText = document.getElementById("winPrizeText");
+    const ticketPriceLabel = document.getElementById("ticketPriceLabel");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const signupBtn = document.getElementById("signupBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authSection = document.getElementById("authSection");
+    const userBar = document.getElementById("userBar");
+    const userEmailText = document.getElementById("userEmailText");
+    const statusMsg = document.getElementById("statusMsg");
+    const winnerBanner = document.getElementById("winnerBanner");
+    const phaseText = document.getElementById("phaseText");
+    const timerText = document.getElementById("timerText");
+    const latestNumBadge = document.getElementById("latestNumBadge");
+    const drawnSingleLine = document.getElementById("drawnSingleLine");
+    const ticketGrid = document.getElementById("ticketGrid");
+    const ticketHint = document.getElementById("ticketHint");
+    const claimBtn = document.getElementById("claimBtn");
+    const playersList = document.getElementById("playersList");
+    const buyTicketBtn = document.getElementById("buyTicketBtn");
+
+    ticketPriceLabel.textContent = TICKET_PRICE.toLocaleString();
+    winPrizeText.textContent = WIN_PRIZE.toLocaleString();
+
+    let currentUser = null;
+    let userBalance = 0;
+    let currentRound = null;
+    let myTicketDoc = null;
+    let roundTickets = [];
+    let unsubUser = null;
+    let unsubTickets = null;
+
+    function setStatus(msg) {
+      statusMsg.textContent = msg;
+    }
+
+    function generateNineNumbers() {
+      const pool = Array.from({ length: 30 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 9).sort((a, b) => a - b);
+    }
+
+    function shufflePool1To30() {
+      const pool = Array.from({ length: 30 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool;
+    }
+
+    async function ensureRoundExists() {
+      const roundRef = doc(db, "rounds", ACTIVE_ROUND_ID);
+      const snap = await getDoc(roundRef);
+      if (!snap.exists()) {
+        await setDoc(roundRef, {
+          roundNumber: 1,
+          phase: "waiting",
+          remainingSeconds: WAIT_SECONDS,
+          pool: shufflePool1To30(),
+          drawn: [],
+          prizePool: WIN_PRIZE,
+          winnerName: "",
+          winnerId: "",
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    function renderRoundUI(round) {
+      if (!round) return;
+      winPrizeText.textContent = WIN_PRIZE.toLocaleString();
+
+      if (round.phase === "waiting") {
+        phaseText.textContent = "လက်မှတ်ယူရန် စောင့်ဆိုင်းနေသည်";
+        timerText.textContent = `ကျန်ချိန်: ${round.remainingSeconds ?? WAIT_SECONDS}s`;
+        winnerBanner.style.display = "none";
+      } else if (round.phase === "drawing") {
+        phaseText.textContent = "ဂဏန်းခေါ်နေသည်";
+        timerText.textContent = `ထွက်ပြီး: ${(round.drawn || []).length}/30`;
+        winnerBanner.style.display = "none";
+      } else {
+        phaseText.textContent = "ပွဲပြီးဆုံးပါပြီ";
+        timerText.textContent = "နောက်ပွဲ စတင်တော့မည်";
+        if (round.winnerName) {
+          winnerBanner.style.display = "block";
+          winnerBanner.textContent = `🏆 အနိုင်ရသူ: ${round.winnerName} — ဆုကြေး ${WIN_PRIZE.toLocaleString()} ရရှိပါပြီ!`;
+        }
+      }
+
+      const drawn = round.drawn || [];
+      if (drawn.length === 0) {
+        latestNumBadge.textContent = "ထွက်ပြီး: 0/30";
+        drawnSingleLine.textContent = "(ဂဏန်းစထွက်သည်ကို စောင့်ပါ...)";
+      } else {
+        const latest = drawn[drawn.length - 1];
+        latestNumBadge.textContent = `နောက်ဆုံး: ${latest} (${drawn.length}/30)`;
+        drawnSingleLine.textContent = drawn.join(" → ");
+        drawnSingleLine.scrollTop = drawnSingleLine.scrollHeight;
+      }
+
+      updateBuyButtonState();
+      renderTicketUI();
+    }
+
+    function updateBuyButtonState() {
+      const canBuy =
+        Boolean(currentUser) &&
+        currentRound &&
+        currentRound.phase === "waiting" &&
+        !myTicketDoc &&
+        userBalance >= TICKET_PRICE;
+      buyTicketBtn.disabled = !canBuy;
+    }
+
+    function renderTicketUI() {
+      ticketGrid.innerHTML = "";
+      if (!myTicketDoc) {
+        ticketHint.textContent = currentRound?.phase === "waiting"
+          ? `လက်မှတ်တစ်စောင် (${TICKET_PRICE.toLocaleString()}) ဝယ်ယူရန် အောက်ခလုတ်ကို နှိပ်ပါ။`
+          : "လက်ရှိပွဲတွင် လက်မှတ်မရှိပါ။ နောက်ပွဲစချိန်တွင် ဝယ်ယူပါ။";
+        claimBtn.disabled = true;
+        return;
+      }
+
+      ticketHint.textContent = "ထွက်ပြီးသား ဂဏန်းများကို ကိုယ်တိုင် နှိပ်ပြီး မှန်ခြစ်ပါ။";
+      const numbers = myTicketDoc.numbers || [];
+      const marked = myTicketDoc.marked || [];
+      const drawn = currentRound?.drawn || [];
+
+      numbers.forEach((num) => {
+        const btn = document.createElement("button");
+        const isMarked = marked.includes(num);
+        btn.className = `num-btn ${isMarked ? "marked" : ""}`;
+        btn.textContent = isMarked ? `✓ ${num}` : `${num}`;
+        btn.disabled = currentRound?.phase !== "drawing";
+
+        btn.addEventListener("click", async () => {
+          if (!drawn.includes(num)) {
+            setStatus(`ဂဏန်း ${num} က မထွက်သေးပါဘူး!`);
+            return;
+          }
+          const nextMarked = isMarked
+            ? marked.filter((x) => x !== num)
+            : [...marked, num];
+
+          await updateDoc(doc(db, "tickets", myTicketDoc.id), {
+            marked: nextMarked
+          });
+        });
+
+        ticketGrid.appendChild(btn);
+      });
+
+      const allNineMarked = numbers.length === 9 && numbers.every((n) => marked.includes(n));
+      claimBtn.disabled = !(allNineMarked && currentRound?.phase === "drawing");
+    }
+
+    function renderPlayersList() {
+      playersList.innerHTML = "";
+      if (!roundTickets.length) {
+        playersList.innerHTML = `<li class="player-item"><span>လက်မှတ်ဝယ်ထားသူ မရှိသေးပါ</span><span>0</span></li>`;
+        return;
+      }
+      roundTickets.forEach((t) => {
+        const li = document.createElement("li");
+        li.className = "player-item";
+        li.innerHTML = `<span>${t.userEmail || t.userId}</span><span>မှန်ခြစ်: ${(t.marked || []).length}/9</span>`;
+        playersList.appendChild(li);
+      });
+    }
+
+    function subscribeRoundTickets(roundId) {
+      if (unsubTickets) unsubTickets();
+      const q = query(collection(db, "tickets"), where("roundId", "==", roundId));
+      unsubTickets = onSnapshot(q, (snap) => {
+        roundTickets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        myTicketDoc = currentUser
+          ? roundTickets.find((t) => t.userId === currentUser.uid) || null
+          : null;
+        renderPlayersList();
+        renderTicketUI();
+        updateBuyButtonState();
+      });
+    }
+
+    loginBtn.addEventListener("click", async () => {
+      try {
+        await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+        setStatus("အကောင့်ဝင်ရောက်ခြင်း အောင်မြင်ပါသည်။");
+      } catch (err) {
+        setStatus(`Login Error: ${err.message}`);
+      }
+    });
+
+    signupBtn.addEventListener("click", async () => {
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+        await setDoc(doc(db, "users", cred.user.uid), {
+          email: cred.user.email,
+          balance: INITIAL_BONUS,
+          createdAt: Date.now()
+        });
+        setStatus(`အကောင့်သစ်ဖွင့်ပြီး ဂိမ်းပိုက်ဆံ ${INITIAL_BONUS.toLocaleString()} ရရှိပါပြီ!`);
+      } catch (err) {
+        setStatus(`Sign Up Error: ${err.message}`);
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      setStatus("အကောင့်မှ ထွက်လိုက်ပါပြီ။");
+    });
+
+    buyTicketBtn.addEventListener("click", async () => {
+      if (!currentUser || !currentRound || currentRound.phase !== "waiting") return;
+      buyTicketBtn.disabled = true;
+
+      const userRef = doc(db, "users", currentUser.uid);
+      const roundRef = doc(db, "rounds", ACTIVE_ROUND_ID);
+      const ticketRef = doc(db, "tickets", `${ACTIVE_ROUND_ID}_${currentRound.roundNumber}_${currentUser.uid}`);
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const uSnap = await tx.get(userRef);
+          const rSnap = await tx.get(roundRef);
+          const tSnap = await tx.get(ticketRef);
+
+          if (!uSnap.exists() || !rSnap.exists()) throw new Error("ဒေတာ မပြည့်စုံပါ။");
+          if (rSnap.data().phase !== "waiting") throw new Error("လက်မှတ်ယူချိန် ကျော်သွားပါပြီ။");
+          if (tSnap.exists()) throw new Error("ဒီပွဲအတွက် လက်မှတ်ယူပြီးသား ဖြစ်ပါသည်။");
+
+          const bal = uSnap.data().balance || 0;
+          if (bal < TICKET_PRICE) throw new Error("ဂိမ်းပိုက်ဆံ မလုံလောက်ပါ။");
+
+          tx.update(userRef, { balance: bal - TICKET_PRICE });
+          tx.set(ticketRef, {
+            roundId: `${ACTIVE_ROUND_ID}_${rSnap.data().roundNumber}`,
+            roundNumber: rSnap.data().roundNumber,
+            userId: currentUser.uid,
+            userEmail: currentUser.email,
+            numbers: generateNineNumbers(),
+            marked: [],
+            createdAt: Date.now()
+          });
+        });
+        setStatus(`လက်မှတ်ဝယ်ယူပြီးပါပြီ (-${TICKET_PRICE.toLocaleString()})။`);
+      } catch (err) {
+        setStatus(err.message);
+        updateBuyButtonState();
+      }
+    });
+
+    claimBtn.addEventListener("click", async () => {
+      if (!currentUser || !currentRound || !myTicketDoc || currentRound.phase !== "drawing") return;
+
+      const drawn = currentRound.drawn || [];
+      const marked = myTicketDoc.marked || [];
+      const numbers = myTicketDoc.numbers || [];
+
+      const validFullHouse =
+        numbers.length === 9 &&
+        marked.length === 9 &&
+        numbers.every((n) => marked.includes(n) && drawn.includes(n));
+
+      if (!validFullHouse) {
+        setStatus("ဂဏန်း ၉ လုံးလုံး ထွက်ပြီး မှန်ခြစ်ပြီးမှသာ အနိုင်တောင်းဆိုနိုင်ပါမည်။");
+        return;
+      }
+
+      const roundRef = doc(db, "rounds", ACTIVE_ROUND_ID);
+      const userRef = doc(db, "users", currentUser.uid);
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const rSnap = await tx.get(roundRef);
+          const uSnap = await tx.get(userRef);
+          if (!rSnap.exists() || !uSnap.exists()) return;
+          if (rSnap.data().phase !== "drawing") return;
+
+          tx.update(roundRef, {
+            phase: "finished",
+            prizePool: WIN_PRIZE,
+            winnerName: currentUser.email,
+            winnerId: currentUser.uid,
+            updatedAt: Date.now()
+          });
+          tx.update(userRef, {
+            balance: (uSnap.data().balance || 0) + WIN_PRIZE
+          });
+        });
+      } catch (err) {
+        setStatus(`Claim Error: ${err.message}`);
+      }
+    });
+
+    async function tickAutoLoop() {
+      if (!currentUser || !currentRound) return;
+      const roundRef = doc(db, "rounds", ACTIVE_ROUND_ID);
+      const now = Date.now();
+      const elapsedSinceUpdate = now - (currentRound.updatedAt || now);
+
+      if (currentRound.phase === "waiting") {
+        if (elapsedSinceUpdate < 950) return;
+        const nextSec = (currentRound.remainingSeconds ?? WAIT_SECONDS) - 1;
+        if (nextSec > 0) {
+          await updateDoc(roundRef, {
+            remainingSeconds: nextSec,
+            updatedAt: now
+          });
+        } else {
+          await updateDoc(roundRef, {
+            phase: roundTickets.length === 0 ? "finished" : "drawing",
+            remainingSeconds: 0,
+            updatedAt: now
+          });
+        }
+      } else if (currentRound.phase === "drawing") {
+        if (elapsedSinceUpdate < DRAW_INTERVAL_MS) return;
+        const pool = [...(currentRound.pool || [])];
+        const drawn = [...(currentRound.drawn || [])];
+        if (pool.length > 0) {
+          const nextNum = pool.pop();
+          drawn.push(nextNum);
+          await updateDoc(roundRef, {
+            pool,
+            drawn,
+            updatedAt: now
+          });
+        } else {
+          await updateDoc(roundRef, {
+            phase: "finished",
+            updatedAt: now
+          });
+        }
+      } else if (currentRound.phase === "finished") {
+        if (elapsedSinceUpdate < NEXT_ROUND_DELAY_MS) return;
+        await setDoc(roundRef, {
+          roundNumber: (currentRound.roundNumber || 1) + 1,
+          phase: "waiting",
+          remainingSeconds: WAIT_SECONDS,
+          pool: shufflePool1To30(),
+          drawn: [],
+          prizePool: WIN_PRIZE,
+          winnerName: "",
+          winnerId: "",
+          updatedAt: now
+        });
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (unsubUser) {
+        unsubUser();
+        unsubUser = null;
+      }
+
+      if (user) {
+        authSection.style.display = "none";
+        userBar.style.display = "block";
+        logoutBtn.style.display = "inline-block";
+        userEmailText.textContent = user.email;
+
+        const userRef = doc(db, "users", user.uid);
+        unsubUser = onSnapshot(userRef, (snap) => {
+          if (snap.exists()) {
+            userBalance = snap.data().balance || 0;
+            balanceText.textContent = userBalance.toLocaleString();
+          }
+          updateBuyButtonState();
+        });
+      } else {
+        authSection.style.display = "grid";
+        userBar.style.display = "none";
+        logoutBtn.style.display = "none";
+        userEmailText.textContent = "-";
+        userBalance = 0;
+        balanceText.textContent = "0";
+        myTicketDoc = null;
+        updateBuyButtonState();
+        renderTicketUI();
+      }
+    });
+
+    await ensureRoundExists();
+    subscribeRoundTickets(`${ACTIVE_ROUND_ID}_1`);
+
+    onSnapshot(doc(db, "rounds", ACTIVE_ROUND_ID), (snap) => {
+      if (!snap.exists()) return;
+      const prevRoundNo = currentRound?.roundNumber;
+      currentRound = snap.data();
+      if (currentRound.roundNumber !== prevRoundNo) {
+        subscribeRoundTickets(`${ACTIVE_ROUND_ID}_${currentRound.roundNumber}`);
+      }
+      renderRoundUI(currentRound);
+    });
+
+    setInterval(tickAutoLoop, 1000);
+  </script>
+</body>
+</html>
